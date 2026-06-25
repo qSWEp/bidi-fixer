@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>تصحيح اتجاه النص</title>
+<style>
+  :root {
+    --ink: #0e1726;
+    --surface: #16223a;
+    --surface-2: #1d2c49;
+    --line: #2a3b5e;
+    --text: #e8edf6;
+    --muted: #8a99b5;
+    --amber: #f2a65a;   /* اتجاه يمين-يسار */
+    --teal: #4fd1c5;    /* اتجاه يسار-يمين */
+    --good: #3ddc97;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 320px;
+    font-family: "Segoe UI", Tahoma, "Noto Sans Arabic", system-ui, sans-serif;
+    background: var(--ink);
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* الترويسة + التوقيع البصري */
+  header {
+    padding: 18px 16px 14px;
+    background:
+      radial-gradient(120% 100% at 0% 0%, rgba(242,166,90,.18), transparent 55%),
+      radial-gradient(120% 100% at 100% 0%, rgba(79,209,197,.16), transparent 55%),
+      var(--surface);
+    border-bottom: 1px solid var(--line);
+  }
+  .glyph {
+    display: flex; align-items: center; gap: 10px; margin-bottom: 8px;
+  }
+  .glyph .ar, .glyph .la {
+    width: 30px; height: 30px; border-radius: 8px;
+    display: grid; place-items: center;
+    font-size: 18px; font-weight: 800;
+  }
+  .glyph .ar { background: rgba(242,166,90,.16); color: var(--amber); }
+  .glyph .la { background: rgba(79,209,197,.16); color: var(--teal); }
+  .glyph .arrows { color: var(--muted); font-size: 15px; letter-spacing: -2px; }
+  h1 { font-size: 15px; font-weight: 700; }
+  .sub { font-size: 11px; color: var(--muted); margin-top: 2px; direction: ltr; text-align: right; }
+
+  /* المفاتيح */
+  .rows { padding: 8px 8px 4px; }
+  .row {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 12px; border-radius: 12px;
+    transition: background .15s ease;
+  }
+  .row:hover { background: var(--surface); }
+  .row.master { background: var(--surface); border: 1px solid var(--line); margin-bottom: 4px; }
+  .row .meta { flex: 1; }
+  .row .label { font-size: 13.5px; font-weight: 600; }
+  .row .hint { font-size: 11px; color: var(--muted); margin-top: 3px; line-height: 1.5; }
+  .row.disabled { opacity: .4; pointer-events: none; }
+
+  /* السويتش */
+  .switch { position: relative; width: 42px; height: 24px; flex-shrink: 0; margin-top: 2px; }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .track {
+    position: absolute; inset: 0; border-radius: 999px;
+    background: var(--surface-2); border: 1px solid var(--line);
+    transition: background .18s ease;
+  }
+  .thumb {
+    position: absolute; top: 3px; right: 3px;
+    width: 18px; height: 18px; border-radius: 50%;
+    background: var(--muted); transition: transform .18s ease, background .18s ease;
+  }
+  .switch input:checked + .track { background: rgba(61,220,151,.22); border-color: var(--good); }
+  .switch input:checked + .track .thumb { background: var(--good); transform: translateX(-18px); }
+  .switch input:focus-visible + .track { outline: 2px solid var(--amber); outline-offset: 2px; }
+
+  /* التوقيع: جرّبها مباشرة */
+  .demo { padding: 6px 16px 16px; }
+  .demo .cap { font-size: 11px; color: var(--muted); margin-bottom: 6px; }
+  .demo input {
+    width: 100%; padding: 10px 12px; border-radius: 10px;
+    background: var(--ink); border: 1px solid var(--line);
+    color: var(--text); font-size: 13px; font-family: inherit;
+  }
+  .demo input:focus { outline: none; border-color: var(--amber); }
+  footer {
+    padding: 10px 16px 14px; border-top: 1px solid var(--line);
+    font-size: 10.5px; color: var(--muted); text-align: center;
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="glyph">
+      <span class="ar">ا</span>
+      <span class="arrows">⇄</span>
+      <span class="la">A</span>
+    </div>
+    <h1>تصحيح اتجاه النص</h1>
+    <div class="sub">Bidi Fixer · RTL / LTR</div>
+  </header>
+
+  <div class="rows">
+    <label class="row master">
+      <div class="meta">
+        <div class="label">تفعيل الإضافة</div>
+        <div class="hint">شغّل التصحيح على هذه الصفحة وبقية المواقع.</div>
+      </div>
+      <span class="switch">
+        <input type="checkbox" id="enabled" />
+        <span class="track"><span class="thumb"></span></span>
+      </span>
+    </label>
+
+    <label class="row" data-dep>
+      <div class="meta">
+        <div class="label">إصلاح حقول الكتابة</div>
+        <div class="hint">يضبط اتجاه أي خانة كتابة حسب أول حرف تكتبه. (موصى به)</div>
+      </div>
+      <span class="switch">
+        <input type="checkbox" id="fixInputs" />
+        <span class="track"><span class="thumb"></span></span>
+      </span>
+    </label>
+
+    <label class="row" data-dep>
+      <div class="meta">
+        <div class="label">إصلاح نص الصفحة</div>
+        <div class="hint">يرتّب الفقرات المعروضة. أقوى لكنه قد يغيّر شكل بعض المواقع. (اختياري)</div>
+      </div>
+      <span class="switch">
+        <input type="checkbox" id="fixPageText" />
+        <span class="track"><span class="thumb"></span></span>
+      </span>
+    </label>
+  </div>
+
+  <div class="demo">
+    <div class="cap">جرّبها — اكتب عربي وإنجليزي ولاحظ الترتيب:</div>
+    <input type="text" dir="auto" placeholder="مثال: السعر 250 ريال مع free shipping" />
+  </div>
+
+  <footer>التغييرات تنطبق فوراً · حدّث الصفحة لو ما اشتغل في موقع معيّن</footer>
+
+  <script src="popup.js"></script>
+</body>
+</html>
